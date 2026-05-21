@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>The Procedure Room</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Grotesk:wght@300;400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060a07;--floor:#0a0f0c;--wall:#0c1410;--wall2:#0f1a14;
+  --accent:#1a3022;--border:#1e3828;
+  --green:#3aaa6a;--green2:#2a7a4a;--green3:#1a4a2a;
+  --text:#b8d4c0;--text2:#7aaa8a;--text3:#4a7a5a;--text4:#2a4a35;
+  --red:#aa4a3a;--amber:#8a7a3a;
+  --font:'Share Tech Mono','Courier New',monospace;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);}
+body{font-family:var(--font);color:var(--text);}
+
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,255,80,.012) 3px,rgba(0,255,80,.012) 4px);pointer-events:none;z-index:9999;}
+
+/* ── WELCOME ── */
+#welcome{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:500;transition:opacity 1s;overflow-y:auto;padding:2rem 1.5rem;}
+#welcome h1{font-size:clamp(18px,3vw,28px);letter-spacing:.2em;text-transform:uppercase;color:var(--text);margin-bottom:.4rem;}
+#welcome p{font-size:11px;letter-spacing:.12em;color:var(--text3);margin-bottom:2rem;}
+#welcome-btn{font-family:var(--font);font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--green);border:1px solid var(--green2);background:transparent;padding:10px 32px;cursor:pointer;animation:pulseBtn 2.5s ease-in-out infinite;}
+@keyframes pulseBtn{0%,100%{box-shadow:0 0 0 0 rgba(58,170,106,0)}50%{box-shadow:0 0 14px 2px rgba(58,170,106,.25)}}
+#welcome-btn:hover{background:rgba(58,170,106,.08);}
+
+#welcome-stages{display:flex;flex-direction:column;gap:0;margin-bottom:1.5rem;width:100%;max-width:480px;}
+.ws-stage{display:flex;gap:1rem;align-items:flex-start;padding:.8rem 1rem;border:1px solid #0e1e14;border-radius:3px;background:rgba(10,20,14,.6);}
+.ws-num{font-size:18px;color:#1a4a28;letter-spacing:.04em;line-height:1;padding-top:2px;flex-shrink:0;width:24px;}
+.ws-title{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--green2);margin-bottom:2px;}
+.ws-sub{font-size:10px;letter-spacing:.08em;color:var(--text3);margin-bottom:4px;}
+.ws-desc{font-size:11px;color:#2a4a35;line-height:1.6;}
+.ws-arrow{text-align:center;color:#0e2018;font-size:14px;line-height:1.2;margin:0 auto;}
+
+/* ── FRAMEWORK CHIP (shown in overlay header) ── */
+.fw-chip{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text4);border:1px solid #0e1e14;
+  padding:3px 8px;border-radius:2px;background:rgba(10,20,14,.5);
+  margin-bottom:1.5rem;
+}
+.fw-chip-stage{color:var(--green2);}
+.fw-chip-sep{color:#0e1e14;}
+.fw-chip-theory{color:var(--text4);}
+
+/* ── ROOM ── */
+#room-wrap{position:fixed;inset:0;overflow:hidden;}
+#room{position:absolute;inset:0;transition:transform .9s cubic-bezier(.4,0,.2,1),filter .9s;transform-origin:center center;}
+#room-scene{position:absolute;inset:0;}
+.room-floor{position:absolute;bottom:0;left:0;right:0;height:42%;background:linear-gradient(to top,#050a07,#080f0b);border-top:1px solid #0e1f18;}
+.room-ceiling{position:absolute;top:0;left:0;right:0;height:30%;background:linear-gradient(to bottom,#020604,#060d09);}
+.room-wall{position:absolute;top:30%;bottom:42%;left:0;right:0;background:#080e0b;}
+.light-cone{position:absolute;top:30%;left:50%;transform:translateX(-50%);width:0;height:0;border-left:200px solid transparent;border-right:200px solid transparent;border-top:160px solid rgba(100,200,120,.025);pointer-events:none;}
+.light-fixture{position:absolute;top:calc(30% - 18px);left:50%;transform:translateX(-50%);width:60px;height:16px;background:#0d1810;border:1px solid #1a2e20;border-radius:2px;}
+.light-glow{position:absolute;top:calc(30% - 3px);left:50%;transform:translateX(-50%);width:40px;height:3px;background:rgba(150,255,180,.12);border-radius:2px;box-shadow:0 0 18px 6px rgba(100,200,130,.06);}
+
+/* ── STATIONS ── */
+.station{position:absolute;cursor:pointer;transition:filter .3s,transform .3s;}
+.station:hover{filter:brightness(1.35);}
+.station:hover .station-label{opacity:1;}
+.station-label{position:absolute;bottom:-6%;left:0;right:0;text-align:center;font-size:clamp(8px,1.1vw,11px);letter-spacing:.1em;text-transform:uppercase;color:var(--text3);opacity:.6;transition:opacity .3s;}
+
+/* Poster wall */
+#st-posters{left:5%;top:31%;width:30%;height:54%;}
+.poster-wall{width:100%;height:82%;background:#0b1510;border:1px solid #1a3020;border-radius:2px;display:flex;gap:4%;padding:5% 4%;align-items:stretch;}
+.poster-mini{flex:1;border-radius:3px;overflow:hidden;position:relative;cursor:pointer;transition:filter .25s,transform .25s;}
+.poster-mini:hover{filter:brightness(1.5);transform:scale(1.03);}
+.poster-mini.ind{background:linear-gradient(160deg,#0a2018 0%,#0d2a20 100%);border:1px solid #1a5035;}
+.poster-mini.contra{background:linear-gradient(160deg,#1a0e0a 0%,#240f0b 100%);border:1px solid #4a1a10;}
+.poster-mini.risks{background:linear-gradient(160deg,#120e04 0%,#1e1808 100%);border:1px solid #3a3010;}
+.poster-mini-title{position:absolute;bottom:0;left:0;right:0;padding:5% 6%;font-size:clamp(6px,.9vw,9px);letter-spacing:.07em;text-transform:uppercase;background:rgba(0,0,0,.65);}
+.poster-mini.ind .poster-mini-title{color:#4aaa7a;}
+.poster-mini.contra .poster-mini-title{color:#aa5a4a;}
+.poster-mini.risks .poster-mini-title{color:#aa9a4a;}
+.poster-mini-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-58%);font-size:clamp(16px,2.5vw,28px);opacity:.45;}
+.poster-mini.done-badge::after{content:'✓';position:absolute;top:6px;right:7px;font-size:10px;color:var(--green);opacity:.8;}
+
+/* Anatomy station */
+#st-anatomy{left:36%;top:33%;width:28%;height:48%;}
+.anatomy-board{width:100%;height:88%;background:#0c1a14;border:1px solid #1e3828;border-radius:2px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+
+/* Ultrasound station */
+#st-ultrasound{right:6%;top:35%;width:22%;height:50%;}
+.us-machine-mini{width:100%;height:88%;background:#080f0c;border:1px solid #1a3020;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;padding:6%;}
+.us-screen-mini{width:88%;aspect-ratio:4/3;background:#020806;border:1px solid #1a4025;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:clamp(6px,1vw,9px);color:#1a5030;letter-spacing:.06em;}
+.us-knobs{display:flex;gap:12%;width:60%;}
+.us-knob-mini{width:clamp(14px,2vw,22px);height:clamp(14px,2vw,22px);border-radius:50%;background:#0d1810;border:1px solid #2a4a35;}
+.us-body-mini{width:88%;flex:1;background:#0a1410;border:1px solid #152a1e;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:clamp(6px,.9vw,8px);color:#1a3a25;letter-spacing:.05em;}
+
+/* Door */
+#st-door{position:absolute;right:1%;top:36%;width:9%;height:45%;cursor:default;}
+.door-frame{width:100%;height:100%;background:#060b08;border:1px solid #121e18;border-radius:2px 2px 0 0;display:flex;align-items:center;justify-content:center;}
+.door-knob{position:absolute;right:18%;top:52%;width:clamp(5px,1vw,9px);height:clamp(5px,1vw,9px);border-radius:50%;background:#1a3a25;border:1px solid #2a5035;}
+
+/* ── OVERLAY ── */
+#overlay{position:fixed;inset:0;z-index:100;display:none;background:rgba(3,6,4,.93);backdrop-filter:blur(2px);overflow-y:auto;}
+#overlay.active{display:flex;flex-direction:column;}
+#overlay-inner{max-width:880px;width:100%;margin:0 auto;padding:3rem 2rem 8rem;animation:slideUp .4s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+#overlay-close{position:fixed;top:1.5rem;right:1.5rem;font-family:var(--font);font-size:11px;letter-spacing:.1em;color:var(--text3);background:transparent;border:1px solid var(--border);padding:6px 14px;cursor:pointer;z-index:200;}
+#overlay-close:hover{color:var(--text);border-color:var(--green2);}
+
+/* ── HUD ── */
+#hud{position:fixed;bottom:0;left:0;right:0;z-index:50;padding:1.2rem 2rem;display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none;}
+#hud-text{max-width:480px;font-size:13px;line-height:1.8;color:var(--text);background:rgba(6,10,7,.88);border:1px solid var(--border);padding:1rem 1.2rem;border-radius:3px;pointer-events:none;}
+.hud-cursor{color:var(--green);animation:blink 1s step-end infinite;}
+@keyframes blink{50%{opacity:0}}
+#hud-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;pointer-events:all;max-width:360px;}
+button.hud-btn{font-family:var(--font);font-size:11px;letter-spacing:.08em;color:var(--text);background:rgba(6,10,7,.9);border:1px solid var(--border);padding:7px 16px;cursor:pointer;transition:background .15s,border-color .2s,color .2s;border-radius:2px;}
+button.hud-btn:hover{background:rgba(20,40,25,.9);border-color:var(--green2);color:#d6edd9;}
+button.hud-btn.primary{border-color:var(--green2);color:var(--green);}
+button.hud-btn:active{transform:scale(.98);}
+button.hud-btn.correct{border-color:var(--green);color:var(--green);}
+button.hud-btn.wrong{border-color:var(--red);color:var(--red);}
+button.hud-btn.disabled{opacity:.3;pointer-events:none;}
+
+#room-ind{position:fixed;top:1.2rem;left:1.5rem;z-index:50;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);}
+#room-ind span{color:var(--green);}
+#progress-dots{position:fixed;top:1.2rem;right:1.5rem;z-index:50;display:flex;gap:8px;align-items:center;}
+.pdot{width:6px;height:6px;border-radius:50%;background:var(--border);transition:background .4s;}
+.pdot.done{background:var(--green2);}
+.pdot.active{background:var(--green);}
+.pdot-label{font-size:9px;letter-spacing:.06em;color:var(--text4);}
+
+/* ── OVERALL COMPLETE BOX ── */
+.all-complete-box{
+  margin-top:1rem;
+  border:1px solid var(--green);
+  border-radius:4px;
+  padding:1.8rem 2rem;
+  background:rgba(10,40,20,.25);
+  display:none;
+  animation:slideUp .5s ease;
+}
+.all-complete-box.show{display:block;}
+.all-complete-box h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin-bottom:1rem;}
+.all-complete-box p{font-size:13px;color:var(--text2);line-height:1.85;margin-bottom:.8rem;}
+.all-complete-box button{font-family:var(--font);font-size:11px;letter-spacing:.1em;color:var(--green);border:1px solid var(--green2);background:rgba(20,80,40,.2);padding:10px 24px;cursor:pointer;border-radius:2px;margin-top:.8rem;transition:all .2s;}
+.all-complete-box button:hover{background:rgba(30,100,50,.35);box-shadow:0 0 12px rgba(58,170,106,.2);}
+.typed-line{display:block;min-height:1.5em;color:var(--text);font-size:13.5px;line-height:1.85;margin-bottom:.55rem;}
+.typed-line.dim{color:var(--text3);font-size:12.5px;}
+.typed-line.bright{color:var(--text2);}
+.typed-line.heading{color:var(--green);font-size:11px;letter-spacing:.15em;text-transform:uppercase;border-bottom:1px solid var(--border);padding-bottom:.4rem;margin-bottom:1rem;margin-top:.5rem;}
+.typed-line.bullet{padding-left:1.2rem;position:relative;color:var(--text2);font-size:13px;}
+.typed-line.bullet::before{content:'›';position:absolute;left:0;color:var(--green3);}
+.typed-line.sub-bullet{padding-left:2rem;position:relative;color:var(--text3);font-size:12px;}
+.typed-line.sub-bullet::before{content:'·';position:absolute;left:1.2rem;color:var(--text4);}
+.typed-line.good{color:var(--green);}
+.typed-line.bad{color:var(--red);}
+.typed-line.warn{color:var(--amber);}
+.typed-cursor{color:var(--green);animation:blink 1s step-end infinite;}
+
+/* ── SECTION COMPLETE BOX ── */
+.section-complete-box{
+  margin-top:2rem;
+  border:1px solid var(--green2);
+  border-radius:4px;
+  padding:1.4rem 1.6rem;
+  background:rgba(20,60,30,.25);
+  display:none;
+  animation:slideUp .5s ease;
+}
+.section-complete-box.show{display:block;}
+.section-complete-box h3{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--green);margin-bottom:.6rem;}
+.section-complete-box p{font-size:12.5px;color:var(--text2);line-height:1.75;}
+
+/* ── POSTER CARDS ── */
+.poster-card{border-radius:4px;padding:1.8rem 1.6rem;position:relative;overflow:hidden;margin-bottom:1.5rem;}
+.poster-card.ind{background:linear-gradient(135deg,#060f0a 0%,#0a1f14 60%,#0c2518 100%);border:1px solid #1a5035;}
+.poster-card.contra{background:linear-gradient(135deg,#0d0705 0%,#1a0c08 60%,#1e0e09 100%);border:1px solid #4a1a10;}
+.poster-card.risks{background:linear-gradient(135deg,#0a0c05 0%,#161808 60%,#1a1c09 100%);border:1px solid #3a3a10;}
+.poster-card h2{font-size:11px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:1.2rem;padding-bottom:.6rem;border-bottom:1px solid rgba(255,255,255,.07);}
+.poster-card.ind h2{color:#4aaa7a;}
+.poster-card.contra h2{color:#aa5a4a;}
+.poster-card.risks h2{color:#aa9a4a;}
+.poster-corner-mark{position:absolute;top:1rem;right:1rem;font-size:28px;opacity:.06;}
+.poster-sub{font-size:10.5px;letter-spacing:.06em;margin-top:1rem;padding:6px 8px;border-radius:2px;line-height:1.5;}
+.poster-card.contra .poster-sub{background:rgba(100,30,20,.3);color:#8a6a60;border-left:2px solid #4a1a10;}
+.poster-card.ind .poster-sub{background:rgba(20,80,40,.2);color:#6a9a7a;border-left:2px solid #1a5035;}
+.poster-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 2rem;}
+
+/* Anatomy */
+.anatomy-fig{border:1px solid var(--border);background:#060e09;border-radius:3px;overflow:hidden;margin-bottom:1.4rem;}
+.anatomy-fig svg{display:block;width:100%;height:auto;}
+.quiz-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:.8rem;}
+
+/* ── ULTRASOUND ── */
+.us-interface{border:1px solid var(--border);background:#060e09;border-radius:4px;padding:1.5rem;margin-bottom:1.5rem;}
+.us-main{display:flex;gap:1.5rem;align-items:flex-start;}
+.us-screen-wrap{flex:1;}
+.us-screen{width:100%;aspect-ratio:4/3;background:#020806;border:1px solid #1a4025;border-radius:3px;overflow:hidden;position:relative;}
+.us-screen canvas{display:block;width:100%;height:100%;}
+.us-screen-overlay{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:6px 8px;}
+.us-dm{font-size:9px;color:#1a4025;letter-spacing:.04em;}
+.us-info-label{font-size:9px;color:#1a4025;text-align:right;}
+.us-controls-panel{width:185px;flex-shrink:0;border:1px solid #1a3020;border-radius:3px;background:#050d08;padding:1rem;display:flex;flex-direction:column;gap:1rem;}
+.us-ctrl-group{display:flex;flex-direction:column;gap:.5rem;}
+.us-ctrl-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);display:flex;justify-content:space-between;align-items:center;}
+.us-ctrl-val{color:var(--green);font-size:11px;font-weight:bold;}
+.us-ctrl-btns{display:flex;gap:6px;}
+.us-ctrl-btn{flex:1;font-family:var(--font);font-size:12px;background:#0a1410;border:1px solid #1a3020;color:var(--text3);padding:7px 0;cursor:pointer;border-radius:2px;transition:background .15s,border-color .2s,color .2s;text-align:center;}
+.us-ctrl-btn:hover{background:#0f1f18;border-color:var(--green2);color:var(--text);}
+.us-ctrl-btn:active{background:#0f2a18;border-color:var(--green);color:var(--green);transform:scale(.97);}
+.us-hint{font-size:10px;color:var(--text4);margin-top:3px;line-height:1.4;}
+.us-status{margin-top:.8rem;font-size:11.5px;line-height:1.7;padding:.7rem .9rem;border:1px solid var(--border);border-radius:2px;background:#050d08;min-height:60px;transition:border-color .3s,color .3s;}
+.us-status.good{border-color:var(--green2);color:#6aaa7a;}
+.us-status.warn{border-color:#3a3a10;color:#aa9a4a;}
+.us-status.bad{border-color:#3a1008;color:#aa6a5a;}
+.us-compress-btn{width:100%;font-family:var(--font);font-size:11px;letter-spacing:.06em;background:#060e09;border:1px solid #1a3020;color:var(--text3);padding:8px 0;cursor:pointer;border-radius:2px;margin-top:.6rem;transition:all .2s;user-select:none;}
+.us-compress-btn:hover{border-color:var(--green2);color:var(--text);}
+.us-compress-btn.compressing{border-color:var(--green);color:var(--green);background:#0a1f14;}
+.us-progress{margin-top:.8rem;font-size:11px;color:var(--text4);letter-spacing:.06em;}
+.us-progress span{color:var(--text2);}
+.us-task{border:1px solid #1e3828;border-radius:3px;padding:1rem 1.2rem;font-size:12.5px;line-height:1.8;color:var(--text3);margin-bottom:1rem;}
+.us-task strong{color:var(--text2);}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="welcome">
+  <div style="font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#1a3a28;margin-bottom:2.5rem;">PROCEDURAL MEDICINE · COMPETENCY-BASED SIMULATION</div>
+  <h1>The Procedure Room</h1>
+  <p>ultrasound-guided central venous catheter · right internal jugular</p>
+
+  <div id="welcome-stages">
+    <div class="ws-stage">
+      <div class="ws-num">01</div>
+      <div class="ws-body">
+        <div class="ws-title">COGNITIVE STAGE</div>
+        <div class="ws-sub">Learn · See</div>
+        <div class="ws-desc">Declarative knowledge. Indications, anatomy, ultrasound orientation. Full scaffolding provided.</div>
+      </div>
+    </div>
+    <div class="ws-arrow">↓</div>
+    <div class="ws-stage">
+      <div class="ws-num">02</div>
+      <div class="ws-body">
+        <div class="ws-title">ASSOCIATIVE STAGE</div>
+        <div class="ws-sub">Practice · Deliberate repetition</div>
+        <div class="ws-desc">Steps begin to integrate. Guided execution with immediate feedback. Errors are learning events.</div>
+      </div>
+    </div>
+    <div class="ws-arrow">↓</div>
+    <div class="ws-stage">
+      <div class="ws-num">03</div>
+      <div class="ws-body">
+        <div class="ws-title">AUTONOMOUS STAGE</div>
+        <div class="ws-sub">Prove · Mastery standard</div>
+        <div class="ws-desc">Independent execution. No cues. Entrustment decision based on performance against a preset standard.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="font-size:10px;color:#2a4a35;letter-spacing:.08em;margin-bottom:2rem;text-align:center;">Based on Fitts &amp; Posner (1967) · Ericsson deliberate practice · McGaghie mastery learning · Sawyer et al. EPA framework</div>
+  <button id="welcome-btn" onclick="enterRoom()">BEGIN TRAINING</button>
+</div>
+
+<div id="room-ind">
+  <span id="stage-badge"></span>
+  ROOM <span id="room-num">1</span> — <span id="room-name">COGNITIVE STAGE</span>
+</div>
+<div id="progress-dots">
+  <div class="pdot" id="pd-ind" title="Indications"></div>
+  <div class="pdot" id="pd-contra" title="Contraindications"></div>
+  <div class="pdot" id="pd-risks" title="Risks"></div>
+  <div class="pdot" id="pd-anat" title="Anatomy"></div>
+  <div class="pdot" id="pd-us" title="Ultrasound"></div>
+</div>
+
+<!-- ROOM -->
+<div id="room-wrap">
+  <div id="room">
+    <div id="room-scene">
+      <div class="room-ceiling"></div>
+      <div class="room-wall"></div>
+      <div class="room-floor"></div>
+      <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" xmlns="http://www.w3.org/2000/svg">
+        <line x1="50%" y1="42%" x2="0%" y2="100%" stroke="#0a1410" stroke-width=".8"/>
+        <line x1="50%" y1="42%" x2="100%" y2="100%" stroke="#0a1410" stroke-width=".8"/>
+        <line x1="50%" y1="42%" x2="25%" y2="100%" stroke="#080e0b" stroke-width=".5"/>
+        <line x1="50%" y1="42%" x2="75%" y2="100%" stroke="#080e0b" stroke-width=".5"/>
+        <line x1="50%" y1="30%" x2="0%" y2="0%" stroke="#080e0b" stroke-width=".5"/>
+        <line x1="50%" y1="30%" x2="100%" y2="0%" stroke="#080e0b" stroke-width=".5"/>
+        <line x1="8%" y1="30%" x2="8%" y2="58%" stroke="#0c1810" stroke-width=".5"/>
+        <line x1="92%" y1="30%" x2="92%" y2="58%" stroke="#0c1810" stroke-width=".5"/>
+        <line x1="0" y1="58%" x2="100%" y2="58%" stroke="#0c1810" stroke-width=".8"/>
+      </svg>
+      <div class="light-fixture"></div>
+      <div class="light-glow"></div>
+      <div class="light-cone"></div>
+
+      <!-- POSTERS — 3 individual clickable posters -->
+      <div class="station" id="st-posters">
+        <div class="poster-wall">
+          <div class="poster-mini ind" id="pm-ind" onclick="openInd(event)">
+            <div class="poster-mini-icon">＋</div>
+            <div class="poster-mini-title">Indications</div>
+          </div>
+          <div class="poster-mini contra" id="pm-contra" onclick="openContra(event)">
+            <div class="poster-mini-icon">✕</div>
+            <div class="poster-mini-title">Contra-ind.</div>
+          </div>
+          <div class="poster-mini risks" id="pm-risks" onclick="openRisks(event)">
+            <div class="poster-mini-icon">!</div>
+            <div class="poster-mini-title">Risks</div>
+          </div>
+        </div>
+        <div class="station-label">Indications, Contra-ind. &amp; Risks</div>
+      </div>
+
+      <!-- ANATOMY -->
+      <div class="station" id="st-anatomy" onclick="openAnatomy()">
+        <div class="anatomy-board">
+          <svg viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg" style="width:70%;height:auto;opacity:.7;">
+            <path d="M 60 20 Q 50 60 48 110 Q 46 155 52 185 L 108 185 Q 114 155 112 110 Q 110 60 100 20 Z" fill="none" stroke="#1a3828" stroke-width="1"/>
+            <path d="M 80 20 Q 75 70 74 110 Q 73 150 75 185" fill="none" stroke="#2a5a7a" stroke-width="6" stroke-linecap="round" opacity=".5"/>
+            <path d="M 72 20 Q 68 70 68 110 Q 68 150 70 185" fill="none" stroke="#7a2a2a" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+            <circle cx="74" cy="110" r="4" fill="none" stroke="#3aaa6a" stroke-width="1.2"/>
+            <circle cx="74" cy="110" r="1.5" fill="#3aaa6a"/>
+            <text x="83" y="108" fill="#2a6a4a" font-size="9" font-family="'Share Tech Mono',monospace">IJ</text>
+            <text x="56" y="108" fill="#6a3a3a" font-size="9" font-family="'Share Tech Mono',monospace">CA</text>
+          </svg>
+        </div>
+        <div class="station-label">Anatomy</div>
+      </div>
+
+      <!-- ULTRASOUND -->
+      <div class="station" id="st-ultrasound" onclick="openUltrasound()">
+        <div class="us-machine-mini">
+          <div class="us-screen-mini">US</div>
+          <div class="us-knobs"><div class="us-knob-mini"></div><div class="us-knob-mini"></div></div>
+          <div class="us-body-mini">GE LOGIQ</div>
+        </div>
+        <div class="station-label">Ultrasound</div>
+      </div>
+
+      <!-- DOOR -->
+      <div id="st-door">
+        <div class="door-frame"><div style="font-size:8px;letter-spacing:.1em;color:#1a2e20;text-align:center;">ROOM<br>2</div></div>
+        <div class="door-knob"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div id="hud-text"><span id="hud-msg"></span><span class="hud-cursor">▋</span></div>
+  <div id="hud-actions"></div>
+</div>
+
+<!-- OVERLAY -->
+<div id="overlay">
+  <button id="overlay-close" onclick="closeOverlay()">[ ← back to room ]</button>
+  <div id="overlay-inner"></div>
+</div>
+
+<script>
+// ── STATE ──
+const sections = { ind: false, contra: false, risks: false, anat: false, us: false };
+let usDepth = 1, usGain = 20, usCompressed = false, usCompressCount = 0;
+let anatomyPhase = 'quiz'; // 'quiz' | 'diagram' | 'done'
+let overlayOpen = false;
+
+const hudMsg = document.getElementById('hud-msg');
+const hudActions = document.getElementById('hud-actions');
+const overlay = document.getElementById('overlay');
+const overlayInner = document.getElementById('overlay-inner');
+const room = document.getElementById('room');
+
+// ── TYPING ENGINE ──
+let hudTypeTimer = null;
+function setHUD(text, speed = 14) {
+  if (hudTypeTimer) clearInterval(hudTypeTimer);
+  hudMsg.textContent = '';
+  let i = 0;
+  hudTypeTimer = setInterval(() => {
+    i++;
+    hudMsg.textContent = text.slice(0, i);
+    if (i >= text.length) { clearInterval(hudTypeTimer); hudTypeTimer = null; }
+  }, speed);
+}
+
+function setActions(btns) {
+  hudActions.innerHTML = '';
+  btns.forEach(b => {
+    const btn = document.createElement('button');
+    btn.className = 'hud-btn' + (b.primary ? ' primary' : '');
+    btn.textContent = b.label;
+    btn.onclick = b.action;
+    hudActions.appendChild(btn);
+  });
+}
+
+// Type lines into a container one by one, sequentially
+// lines: [{text, cls, delay}]  delay = extra pause after this line (ms)
+function typeLines(container, lines, onDone) {
+  container.innerHTML = '';
+  let lineIdx = 0;
+  function nextLine() {
+    if (lineIdx >= lines.length) { if (onDone) onDone(); return; }
+    const l = lines[lineIdx++];
+    const span = document.createElement('span');
+    span.className = 'typed-line ' + (l.cls || '');
+    span.textContent = '';
+    container.appendChild(span);
+    // scroll overlay
+    overlay.scrollTop = overlay.scrollHeight;
+    let ci = 0;
+    const speed = l.fast ? 6 : l.slow ? 30 : 12;
+    const iv = setInterval(() => {
+      ci++;
+      span.textContent = l.text.slice(0, ci);
+      if (ci >= l.text.length) {
+        clearInterval(iv);
+        const pause = l.pause || (l.heading ? 250 : 80);
+        setTimeout(nextLine, pause + (l.delay || 0));
+      }
+    }, speed);
+  }
+  nextLine();
+}
+
+// Append additional typed lines to existing container
+function appendLines(container, lines, onDone) {
+  let lineIdx = 0;
+  function nextLine() {
+    if (lineIdx >= lines.length) { if (onDone) onDone(); return; }
+    const l = lines[lineIdx++];
+    const span = document.createElement('span');
+    span.className = 'typed-line ' + (l.cls || '');
+    span.textContent = '';
+    container.appendChild(span);
+    overlay.scrollTop = overlay.scrollHeight;
+    let ci = 0;
+    const speed = l.fast ? 6 : l.slow ? 30 : 12;
+    const iv = setInterval(() => {
+      ci++;
+      span.textContent = l.text.slice(0, ci);
+      if (ci >= l.text.length) {
+        clearInterval(iv);
+        setTimeout(nextLine, l.pause || 80);
+      }
+    }, speed);
+  }
+  nextLine();
+}
+
+function updateDots() {
+  const map = { ind: 'pd-ind', contra: 'pd-contra', risks: 'pd-risks', anat: 'pd-anat', us: 'pd-us' };
+  Object.entries(map).forEach(([k, id]) => {
+    document.getElementById(id).className = 'pdot' + (sections[k] ? ' done' : '');
+  });
+}
+
+function markDone(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add('done-badge');
+}
+
+// ── WALK CAMERA ──
+function walkTo(tx, scale, cb) {
+  room.style.transform = `perspective(900px) translateX(${tx}%) scale(${scale})`;
+  room.style.filter = 'brightness(1.15)';
+  setTimeout(() => { room.style.filter = ''; if (cb) cb(); }, 850);
+}
+function walkBack(cb) {
+  room.style.transform = 'perspective(900px) translateX(0%) scale(1)';
+  room.style.filter = 'brightness(.85)';
+  setTimeout(() => { room.style.filter = ''; if (cb) cb(); }, 850);
+}
+
+// ── WELCOME ──
+function enterRoom() {
+  const w = document.getElementById('welcome');
+  w.style.opacity = '0';
+  setTimeout(() => {
+    w.style.display = 'none';
+    // Room 1 = Cognitive Stage
+    document.getElementById('room-name').textContent = 'COGNITIVE STAGE';
+    setHUD("Stage 1 — Cognitive. You are building declarative knowledge. Every expert began here.");
+    setTimeout(() => {
+      setHUD("Three stations. Study each one completely before you touch a needle. Scaffolding is provided — use it.");
+      setActions([
+        { label: 'indications & risks →', action: () => walkTo(-22, 1.18, null) },
+        { label: 'anatomy board →', action: openAnatomy },
+        { label: 'ultrasound machine →', action: openUltrasound },
+      ]);
+    }, 2800);
+  }, 900);
+}
+
+// ── OPEN / CLOSE OVERLAY ──
+function openOverlay(html, noWalkBack) {
+  overlayInner.innerHTML = html;
+  overlay.classList.add('active');
+  overlayOpen = true;
+  overlay.scrollTop = 0;
+}
+function closeOverlay() {
+  overlay.classList.remove('active');
+  overlayOpen = false;
+  walkBack(() => { updateDots(); checkAllDone(); });
+}
+
+function checkAllDone() {
+  const all = Object.values(sections).every(Boolean);
+  if (all) {
+    setHUD("Cognitive stage complete. You have built the declarative schema required to proceed. Working memory is now partially freed.");
+    setActions([
+      { label: 'indications', action: openInd },
+      { label: 'contraindications', action: openContra },
+      { label: 'risks', action: openRisks },
+      { label: 'anatomy board', action: openAnatomy },
+      { label: 'ultrasound', action: openUltrasound },
+      { label: 'enter Room 2 →', action: goRoom2, primary: true },
+    ]);
+  } else {
+    const remaining = [];
+    if (!sections.ind) remaining.push('indications');
+    if (!sections.contra) remaining.push('contraindications');
+    if (!sections.risks) remaining.push('risks');
+    if (!sections.anat) remaining.push('anatomy');
+    if (!sections.us) remaining.push('ultrasound');
+    setHUD(`Incomplete schema — still to review: ${remaining.join(', ')}. Gaps in declarative knowledge increase cognitive load during execution.`);
+    setActions([
+      { label: 'indications', action: openInd },
+      { label: 'contraindications', action: openContra },
+      { label: 'risks', action: openRisks },
+      { label: 'anatomy board', action: openAnatomy },
+      { label: 'ultrasound', action: openUltrasound },
+    ]);
+  }
+}
+
+// ── INDICATIONS ──
+function openInd(e) {
+  if (e) e.stopPropagation();
+  walkTo(-22, 1.18, null);
+  sections.ind = true; updateDots(); markDone('pm-ind');
+  openOverlay('<div id="type-root"></div><div id="ind-complete-box" class="section-complete-box"></div>');
+  const root = document.getElementById('type-root');
+
+  // Framework chip
+  const chip = document.createElement('div');
+  chip.className = 'fw-chip';
+  chip.innerHTML = '<span class="fw-chip-stage">Cognitive Stage</span><span class="fw-chip-sep">·</span><span class="fw-chip-theory">Declarative Knowledge (Fitts &amp; Posner, 1967)</span><span class="fw-chip-sep">·</span><span class="fw-chip-theory">Intrinsic Load ↓ via structured schema</span>';
+  root.before(chip);
+
+  const lines = [
+    { text: 'ROOM 1 — INDICATIONS FOR CENTRAL VENOUS ACCESS', cls: 'heading' },
+    { text: 'A central venous catheter (CVC) is indicated when peripheral access is insufficient,', delay: 80 },
+    { text: 'or when the clinical situation requires central venous monitoring or drug delivery.', delay: 60 },
+    { text: '' },
+    { text: 'HAEMODYNAMIC SUPPORT', cls: 'heading' },
+    { text: 'Need for vasopressor or inotrope infusion', cls: 'bullet' },
+    { text: 'Peripheral veins cannot safely deliver pressors — extravasation causes necrosis', cls: 'sub-bullet' },
+    { text: 'Rapid large-volume resuscitation', cls: 'bullet' },
+    { text: '' },
+    { text: 'ACCESS', cls: 'heading' },
+    { text: 'Lack of adequate peripheral venous access', cls: 'bullet' },
+    { text: 'Failed peripheral attempts or anatomically unsuitable peripheral veins', cls: 'sub-bullet' },
+    { text: '' },
+    { text: 'MONITORING', cls: 'heading' },
+    { text: 'Central venous pressure (CVP) monitoring', cls: 'bullet' },
+    { text: 'Haemodynamic assessment in critical illness, guided resuscitation', cls: 'sub-bullet' },
+    { text: '' },
+    { text: 'MEDICATION DELIVERY', cls: 'heading' },
+    { text: 'Administration of caustic medications', cls: 'bullet' },
+    { text: 'Concentrated KCl, hypertonic saline, chemotherapy, TPN', cls: 'sub-bullet' },
+    { text: '' },
+    { text: 'SPECIALISED PROCEDURES', cls: 'heading' },
+    { text: 'Haemodialysis or continuous renal replacement therapy (CRRT)', cls: 'bullet' },
+    { text: 'Plasmapheresis or apheresis', cls: 'bullet' },
+    { text: 'Transvenous cardiac pacing', cls: 'bullet' },
+    { text: 'Targeted temperature management (TTM)', cls: 'bullet' },
+    { text: '' },
+    { text: '— Every insertion requires a clear, documented indication. The line carries risk. —', cls: 'dim', slow: true },
+  ];
+  typeLines(root, lines, () => {
+    const box = document.getElementById('ind-complete-box');
+    box.innerHTML = `
+      <h3>✓ Indications — schema built</h3>
+      <p>You have encoded the declarative knowledge for this domain. In the Fitts &amp; Posner cognitive stage, the learner intellectualises each decision explicitly. This schema will reduce <em>intrinsic cognitive load</em> when you reach the procedure itself — you will not need to retrieve indications from scratch under pressure.</p>
+      <p style="margin-top:.6rem;font-size:11.5px;color:var(--text3);">Next: review contraindications and risks to complete the pre-procedural knowledge set.</p>`;
+    box.classList.add('show');
+    overlay.scrollTop = overlay.scrollHeight;
+  });
+}
+
+// ── CONTRAINDICATIONS ──
+function openContra(e) {
+  if (e) e.stopPropagation();
+  walkTo(-22, 1.18, null);
+  sections.contra = true; updateDots(); markDone('pm-contra');
+  openOverlay('<div id="type-root"></div><div id="contra-complete-box" class="section-complete-box"></div>');
+  const root = document.getElementById('type-root');
+
+  const chip = document.createElement('div');
+  chip.className = 'fw-chip';
+  chip.innerHTML = '<span class="fw-chip-stage">Cognitive Stage</span><span class="fw-chip-sep">·</span><span class="fw-chip-theory">Declarative Knowledge · Schema construction (CLT, Sweller)</span>';
+  root.before(chip);
+
+  const lines = [
+    { text: 'ROOM 1 — RELATIVE CONTRAINDICATIONS: RIGHT INTERNAL JUGULAR', cls: 'heading' },
+    { text: 'There are no absolute contraindications when central access is urgently needed.', delay: 80 },
+    { text: 'These are relative — weigh risk vs benefit, and consider an alternative site.', delay: 60 },
+    { text: '' },
+    { text: 'ANATOMICAL', cls: 'heading' },
+    { text: 'Acute trauma to the neck or superior mediastinum', cls: 'bullet' },
+    { text: 'Distorted anatomy increases vessel injury risk', cls: 'sub-bullet' },
+    { text: 'Known thrombosis of the target vessel', cls: 'bullet' },
+    { text: 'Wire will not pass; clot risk propagation', cls: 'sub-bullet' },
+    { text: 'Vascular stenosis at or proximal to the target site', cls: 'bullet' },
+    { text: 'History of radical neck dissection', cls: 'bullet' },
+    { text: 'Scarring distorts anatomy — multiple passes, hematoma risk', cls: 'sub-bullet' },
+    { text: 'Prior local radiation to the neck', cls: 'bullet' },
+    { text: 'Radiation fibrosis, fragile vessels, poor healing', cls: 'sub-bullet' },
+    { text: '' },
+    { text: 'LOCAL TISSUE', cls: 'heading' },
+    { text: 'Infection, cellulitis, or abscess at the insertion site', cls: 'bullet' },
+    { text: 'Seeding the catheter on insertion — CLABSI risk', cls: 'sub-bullet' },
+    { text: 'Significant soft tissue abnormality or open wound at site', cls: 'bullet' },
+    { text: '' },
+    { text: 'COAGULOPATHY', cls: 'heading' },
+    { text: 'Severe uncorrectable coagulopathy (relative)', cls: 'bullet' },
+    { text: 'Consider femoral approach — compressible if arterial injury occurs', cls: 'sub-bullet' },
+    { text: '' },
+    { text: '— When in doubt: use contralateral IJ, subclavian, or femoral vein. —', cls: 'dim', slow: true },
+  ];
+  typeLines(root, lines, () => {
+    const box = document.getElementById('contra-complete-box');
+    box.innerHTML = `
+      <h3>✓ Contraindications — schema built</h3>
+      <p>Cognitive Load Theory distinguishes <em>intrinsic load</em> (task complexity) from <em>extraneous load</em> (poor decision-making under pressure). Knowing contraindications cold eliminates a retrievable source of extraneous load — you will not be reasoning about site selection at the same moment you are threading a wire.</p>
+      <p style="margin-top:.6rem;font-size:11.5px;color:var(--text3);">This also reflects the mastery learning principle: all relevant knowledge must be encoded before advancing to the procedural unit.</p>`;
+    box.classList.add('show');
+    overlay.scrollTop = overlay.scrollHeight;
+  });
+}
+
+// ── RISKS ──
+function openRisks(e) {
+  if (e) e.stopPropagation();
+  walkTo(-22, 1.18, null);
+  sections.risks = true; updateDots(); markDone('pm-risks');
+  openOverlay('<div id="type-root"></div><div id="risks-complete-box" class="section-complete-box"></div>');
+  const root = document.getElementById('type-root');
+
+  const chip = document.createElement('div');
+  chip.className = 'fw-chip';
+  chip.innerHTML = '<span class="fw-chip-stage">Cognitive Stage</span><span class="fw-chip-sep">·</span><span class="fw-chip-theory">Declarative Knowledge · Patient safety schema · Informed consent EPA</span>';
+  root.before(chip);
+
+  const lines = [
+    { text: 'ROOM 1 — PROCEDURE RISKS: INFORMED CONSENT', cls: 'heading' },
+    { text: 'Every risk below must be discussed with the patient before the procedure.', delay: 80 },
+    { text: 'Document the consent conversation in the chart.', delay: 60 },
+    { text: '' },
+    { text: 'VASCULAR', cls: 'heading' },
+    { text: 'Hematoma at the insertion site', cls: 'bullet' },
+    { text: 'Vessel wall puncture, coagulopathy, multiple attempts', cls: 'sub-bullet' },
+    { text: 'Arterial injury — carotid puncture, dissection, stroke', cls: 'bullet' },
+    { text: 'Misidentification of vein vs artery, wrong needle angle', cls: 'sub-bullet' },
+    { text: 'Hemothorax', cls: 'bullet' },
+    { text: 'Vascular injury tracking into the pleural space', cls: 'sub-bullet' },
+    { text: '' },
+    { text: 'RESPIRATORY', cls: 'heading' },
+    { text: 'Pneumothorax', cls: 'bullet' },
+    { text: 'Needle tip too deep, subclavian approach more common', cls: 'sub-bullet' },
+    { text: '' },
+    { text: 'INFECTIOUS', cls: 'heading' },
+    { text: 'Central line-associated bloodstream infection (CLABSI)', cls: 'bullet' },
+    { text: 'Breaks in sterile technique during insertion or maintenance', cls: 'sub-bullet' },
+    { text: '' },
+    { text: 'MECHANICAL', cls: 'heading' },
+    { text: 'Guidewire retention', cls: 'bullet' },
+    { text: 'Loss of grip — wire must never leave your hand', cls: 'sub-bullet' },
+    { text: 'Air embolism', cls: 'bullet' },
+    { text: 'Open catheter hub, disconnection, deep inspiration', cls: 'sub-bullet' },
+    { text: 'Cardiac arrhythmia', cls: 'bullet' },
+    { text: 'Wire tip in right atrium or ventricle — pull back', cls: 'sub-bullet' },
+    { text: 'Thoracic duct injury', cls: 'bullet' },
+    { text: 'Left-sided approaches — chylothorax risk', cls: 'sub-bullet' },
+    { text: '' },
+    { text: '— Each risk is preventable with proper technique and vigilance. —', cls: 'dim', slow: true },
+  ];
+  typeLines(root, lines, () => {
+    const box = document.getElementById('risks-complete-box');
+    box.innerHTML = `
+      <h3>✓ Risks — schema built</h3>
+      <p>Informed consent is an Entrustable Professional Activity (EPA) in its own right. The ACGME Milestones framework requires that you can discuss all material risks independently before performing this procedure unsupervised. You cannot obtain valid consent for a procedure whose risks you cannot name.</p>
+      <p style="margin-top:.6rem;font-size:11.5px;color:var(--text3);">Mastery learning principle: the learner must achieve the knowledge standard before advancing to the procedural unit. No shortcuts.</p>`;
+    box.classList.add('show');
+    overlay.scrollTop = overlay.scrollHeight;
+  });
+}
+
+// ── ANATOMY ──
+function openAnatomy() {
+  walkTo(0, 1.2, null);
+  openOverlay('<div id="type-root"></div>');
+  const root = document.getElementById('type-root');
+
+  // Framework chip
+  const chip = document.createElement('div');
+  chip.className = 'fw-chip';
+  chip.innerHTML = '<span class="fw-chip-stage">Cognitive Stage — SEE</span><span class="fw-chip-sep">·</span><span class="fw-chip-theory">Observational learning · Mental practice (motor learning, SMD 0.43) · Schema formation</span>';
+  root.before(chip);
+
+  const introLines = [
+    { text: 'ROOM 1 — NECK ANATOMY & LANDMARKS', cls: 'heading' },
+    { text: 'Study the diagram. Mental rehearsal of spatial relationships', },
+    { text: 'significantly improves motor performance on acquisition tests (SMD 0.43).', cls: 'dim' },
+    { text: 'Identify every structure before you answer.', delay: 60 },
+  ];
+
+  typeLines(root, introLines, () => {
+    const figDiv = document.createElement('div');
+    figDiv.className = 'anatomy-fig';
+    figDiv.id = 'anatomy-fig-wrap';
+    figDiv.innerHTML = buildAnatomySVG();
+    root.appendChild(figDiv);
+
+    const contextLines = [
+      { text: '' },
+      { text: 'The right IJ is accessed at the apex of the triangle formed by', cls: 'bright' },
+      { text: 'the two SCM heads and the clavicle — roughly 2–3 cm above the clavicle.', cls: 'bright' },
+      { text: 'Needle angle: 45° toward the ipsilateral nipple.', cls: 'dim' },
+      { text: '' },
+    ];
+
+    appendLines(root, contextLines, () => {
+      showAnatomyQuiz(root);
+    });
+  });
+}
+
+function buildAnatomySVG() {
+  return `<svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg" style="background:#030806;">
+    <rect x="0" y="0" width="640" height="380" fill="#030806"/>
+    <text x="320" y="22" text-anchor="middle" fill="#1a3828" font-size="10" font-family="'Share Tech Mono',monospace" letter-spacing="3">RIGHT NECK — ANTERIOR VIEW</text>
+    <path d="M 230 45 Q 205 90 200 175 Q 196 255 208 345 L 376 345 Q 388 255 384 175 Q 379 90 354 45 Z" fill="none" stroke="#1a3828" stroke-width="1.2"/>
+    <line x1="100" y1="342" x2="540" y2="342" stroke="#1a3020" stroke-width="1" stroke-dasharray="5,5"/>
+    <text x="108" y="358" fill="#1a3020" font-size="9" font-family="'Share Tech Mono',monospace">clavicle</text>
+    <path d="M 292 340 Q 272 280 262 215 Q 255 170 248 100" fill="none" stroke="#2a4a38" stroke-width="14" stroke-linecap="round" opacity=".8"/>
+    <path d="M 258 340 Q 262 280 264 215 Q 265 170 248 100" fill="none" stroke="#223e30" stroke-width="9" stroke-linecap="round" opacity=".6"/>
+    <text x="192" y="215" fill="#3a5a48" font-size="11" font-family="'Share Tech Mono',monospace">SCM</text>
+    <line x1="220" y1="213" x2="255" y2="210" stroke="#1e3828" stroke-width=".7"/>
+    <path d="M 316 52 Q 324 130 326 210 Q 328 275 326 342" fill="none" stroke="#1e5a8a" stroke-width="18" stroke-linecap="round" opacity=".55"/>
+    <path d="M 316 52 Q 324 130 326 210 Q 328 275 326 342" fill="none" stroke="#0a2a4a" stroke-width="14" stroke-linecap="round" opacity=".7"/>
+    <path d="M 296 52 Q 300 130 302 210 Q 304 275 302 342" fill="none" stroke="#6a2a2a" stroke-width="12" stroke-linecap="round" opacity=".6"/>
+    <path d="M 296 52 Q 300 130 302 210 Q 304 275 302 342" fill="none" stroke="#3a1010" stroke-width="8" stroke-linecap="round" opacity=".7"/>
+    <path d="M 308 52 Q 312 130 313 210 Q 314 275 313 342" fill="none" stroke="#2a3a28" stroke-width="2" stroke-linecap="round" opacity=".5" stroke-dasharray="3,3"/>
+    <circle cx="274" cy="210" r="8" fill="none" stroke="#3aaa6a" stroke-width="1.5"/>
+    <circle cx="274" cy="210" r="3" fill="#3aaa6a" opacity=".8"/>
+    <line x1="274" y1="218" x2="292" y2="340" stroke="#1a4a2a" stroke-width=".8" stroke-dasharray="3,4"/>
+    <line x1="274" y1="218" x2="258" y2="340" stroke="#1a4a2a" stroke-width=".8" stroke-dasharray="3,4"/>
+    <ellipse cx="318" cy="185" rx="24" ry="20" fill="none" stroke="#3aaa6a" stroke-width="1" stroke-dasharray="2,3" opacity=".7"/>
+    <text x="348" y="155" fill="#3a7aaa" font-size="11" font-family="'Share Tech Mono',monospace">internal jugular v.</text>
+    <line x1="344" y1="155" x2="330" y2="175" stroke="#2a5a7a" stroke-width=".8"/>
+    <text x="104" y="148" fill="#8a4a4a" font-size="11" font-family="'Share Tech Mono',monospace">common carotid a.</text>
+    <line x1="225" y1="148" x2="300" y2="168" stroke="#5a2a2a" stroke-width=".8"/>
+    <text x="348" y="230" fill="#2a4a38" font-size="10" font-family="'Share Tech Mono',monospace">vagus n. (X)</text>
+    <line x1="344" y1="229" x2="318" y2="225" stroke="#1a3828" stroke-width=".7"/>
+    <text x="168" y="198" fill="#3a6a4a" font-size="10" font-family="'Share Tech Mono',monospace">← medial</text>
+    <text x="230" y="206" fill="#3aaa6a" font-size="10" font-family="'Share Tech Mono',monospace">apex</text>
+    <line x1="250" y1="207" x2="265" y2="210" stroke="#2a7a4a" stroke-width=".8"/>
+    <text x="348" y="190" fill="#3aaa6a" font-size="10" font-family="'Share Tech Mono',monospace">entry zone</text>
+    <line x1="344" y1="189" x2="343" y2="185" stroke="#2a6a3a" stroke-width=".8"/>
+    <line x1="318" y1="165" x2="295" y2="142" stroke="#4aaa6a" stroke-width="1" stroke-dasharray="2,2" opacity=".5"/>
+    <text x="268" y="140" fill="#2a6a4a" font-size="9" font-family="'Share Tech Mono',monospace">45°</text>
+    <rect x="440" y="45" width="168" height="120" fill="#040a06" stroke="#0e1e14" stroke-width="1" rx="2"/>
+    <text x="452" y="65" fill="#2a4a35" font-size="9" font-family="'Share Tech Mono',monospace" letter-spacing="2">LEGEND</text>
+    <line x1="452" y1="78" x2="472" y2="78" stroke="#1e5a8a" stroke-width="8" opacity=".5"/>
+    <text x="478" y="82" fill="#3a6a8a" font-size="9" font-family="'Share Tech Mono',monospace">IJ vein (target)</text>
+    <line x1="452" y1="96" x2="472" y2="96" stroke="#6a2a2a" stroke-width="7" opacity=".5"/>
+    <text x="478" y="100" fill="#7a4a4a" font-size="9" font-family="'Share Tech Mono',monospace">carotid artery</text>
+    <line x1="452" y1="114" x2="472" y2="114" stroke="#2a4a38" stroke-width="7" opacity=".6"/>
+    <text x="478" y="118" fill="#3a5a48" font-size="9" font-family="'Share Tech Mono',monospace">SCM muscle</text>
+    <circle cx="461" cy="132" r="5" fill="none" stroke="#3aaa6a" stroke-width="1.5"/>
+    <circle cx="461" cy="132" r="2" fill="#3aaa6a"/>
+    <text x="472" y="136" fill="#3aaa6a" font-size="9" font-family="'Share Tech Mono',monospace">triangle apex</text>
+  </svg>`;
+}
+
+function showAnatomyQuiz(root) {
+  const qWrap = document.createElement('div');
+  qWrap.id = 'quiz-wrap';
+  root.appendChild(qWrap);
+
+  const qLines = [
+    { text: 'Now — study the diagram carefully and answer:' },
+    { text: 'What structure lies MEDIAL to the internal jugular vein?', cls: 'bright', slow: true },
+  ];
+  typeLines(qWrap, qLines, () => {
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'quiz-opts';
+    optsDiv.id = 'anat-opts';
+    const answers = [
+      { text: 'The common carotid artery', correct: true },
+      { text: 'The vagus nerve (CN X)', correct: false },
+      { text: 'The SCM muscle', correct: false },
+      { text: 'The trachea', correct: false },
+    ];
+    // shuffle
+    answers.sort(() => Math.random() - .5);
+    answers.forEach(a => {
+      const btn = document.createElement('button');
+      btn.className = 'hud-btn';
+      btn.textContent = a.text;
+      btn.onclick = () => handleAnatomyAnswer(btn, a.correct, root, optsDiv);
+      optsDiv.appendChild(btn);
+    });
+    qWrap.appendChild(optsDiv);
+    const fbDiv = document.createElement('div');
+    fbDiv.id = 'anat-feedback';
+    fbDiv.style.marginTop = '1rem';
+    qWrap.appendChild(fbDiv);
+    overlay.scrollTop = overlay.scrollHeight;
+  });
+}
+
+function handleAnatomyAnswer(btn, correct, root, optsDiv) {
+  optsDiv.querySelectorAll('button').forEach(b => b.classList.add('disabled'));
+  const fb = document.getElementById('anat-feedback');
+
+  if (correct) {
+    btn.classList.add('correct');
+    const feedbackLines = [
+      { text: '✓ Correct.', cls: 'good' },
+      { text: 'The common carotid artery runs just medial to the IJ vein.', delay: 60 },
+      { text: 'On ultrasound: the vein is larger, compressible, non-pulsatile.', delay: 60 },
+      { text: 'The artery is smaller, bright-walled, and pulsatile. Do not enter it.', cls: 'dim' },
+    ];
+    typeLines(fb, feedbackLines, () => {
+      sections.anat = true; updateDots();
+      const box = document.createElement('div');
+      box.className = 'section-complete-box show';
+      box.innerHTML = `
+        <h3>✓ Anatomy — spatial schema encoded</h3>
+        <p>You have encoded the key spatial relationship. Research on mental practice (motor learning) shows that cognitive rehearsal of procedural anatomy — even without physical execution — produces measurable improvements on post-acquisition motor tests (SMD 0.43, 95% CI 0.01–0.85). Every time you mentally trace this diagram, you are strengthening the neural representation that will guide your needle.</p>
+        <p style="margin-top:.6rem;font-size:11.5px;color:var(--text3);">Expert performers maintain a richer mental representation of spatial anatomy than novices. This is what you are building.</p>`;
+      root.appendChild(box);
+      overlay.scrollTop = overlay.scrollHeight;
+    });
+  } else {
+    btn.classList.add('wrong');
+    // Show wrong feedback, then scroll to diagram, then re-quiz
+    const feedbackLines = [
+      { text: '✗ Incorrect.', cls: 'bad' },
+      { text: 'Look again at the diagram above.', delay: 60 },
+      { text: 'Find the two coloured vessels running parallel down the neck.', delay: 60 },
+      { text: 'Which structure is on the left side (medial) of the pair?', cls: 'dim' },
+    ];
+    typeLines(fb, feedbackLines, () => {
+      // Scroll back up to the diagram
+      const fig = document.getElementById('anatomy-fig-wrap');
+      if (fig) fig.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      setTimeout(() => {
+        // Clear old quiz, show new one
+        const qWrap = document.getElementById('quiz-wrap');
+        if (qWrap) qWrap.remove();
+        // Remove old feedback
+        const oldFb = document.getElementById('anat-feedback');
+        if (oldFb) oldFb.remove();
+
+        // Show "look again" prompt then re-quiz
+        const retryLines = [
+          { text: '' },
+          { text: 'Take another look — the answer is visible in the diagram.', cls: 'warn' },
+          { text: 'Try again:', delay: 400 },
+        ];
+        appendLines(root, retryLines, () => {
+          showAnatomyQuiz(root);
+        });
+      }, 2000);
+    });
+  }
+}
+
+// ── ULTRASOUND ──
+// Harder: depth starts at 1, gain at 20. Target: depth 4 cm, gain 60–70%.
+// Need 3+ compress attempts at correct settings.
+const US_DEPTH_TARGET = 4;
+const US_GAIN_MIN = 60, US_GAIN_MAX = 70;
+const US_COMPRESS_NEEDED = 3;
+
+function openUltrasound() {
+  walkTo(22, 1.18, null);
+  sections.us = false; // reset until task complete
+  usCompressCount = 0;
+
+  openOverlay(`
+    <div class="fw-chip"><span class="fw-chip-stage">Cognitive Stage — SEE</span><span class="fw-chip-sep">·</span><span class="fw-chip-theory">Deliberate practice setup · Extraneous load ↓ via task clarity · Terminal feedback loop</span></div>
+    <div id="type-root-us"></div>
+    <div class="us-interface" id="us-interface-wrap">
+      <div class="us-main">
+        <div class="us-screen-wrap">
+          <div class="us-screen">
+            <canvas id="us-canvas" width="400" height="300"></canvas>
+            <div class="us-screen-overlay">
+              <div id="us-dmarkers"></div>
+              <div class="us-info-label" id="us-info-label">—</div>
+            </div>
+          </div>
+          <button class="us-compress-btn" id="compress-btn"
+            onmousedown="setCompress(true)" onmouseup="setCompress(false)"
+            ontouchstart="setCompress(true)" ontouchend="setCompress(false)">
+            [ hold to compress probe ]
+          </button>
+          <div class="us-progress" id="us-progress">Compression confirmations: <span id="compress-count">0</span> / ${US_COMPRESS_NEEDED}</div>
+        </div>
+        <div class="us-controls-panel">
+          <div class="us-ctrl-group">
+            <div class="us-ctrl-label">DEPTH <span class="us-ctrl-val" id="depth-val">${usDepth} cm</span></div>
+            <div class="us-ctrl-btns">
+              <button class="us-ctrl-btn" onclick="adjustDepth(-1)">▲ shallower</button>
+              <button class="us-ctrl-btn" onclick="adjustDepth(1)">▼ deeper</button>
+            </div>
+            <div class="us-hint">IJ sits ~1.5–3 cm deep.<br>Target: 4 cm field depth.</div>
+          </div>
+          <div class="us-ctrl-group">
+            <div class="us-ctrl-label">GAIN <span class="us-ctrl-val" id="gain-val">${usGain}%</span></div>
+            <div class="us-ctrl-btns">
+              <button class="us-ctrl-btn" onclick="adjustGain(-5)">− less</button>
+              <button class="us-ctrl-btn" onclick="adjustGain(5)">+ more</button>
+            </div>
+            <div class="us-hint">Target: lumens black,<br>walls clearly distinct.</div>
+          </div>
+          <div class="us-ctrl-group">
+            <div style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:4px;">PRESET</div>
+            <div style="font-size:11px;color:#2a5a3a;padding:5px 8px;border:1px solid #1a3020;border-radius:2px;line-height:1.6;">VASCULAR<br>LINEAR · 10–15 MHz</div>
+          </div>
+        </div>
+      </div>
+      <div class="us-status" id="us-status">Adjust depth and gain to begin imaging the neck vessels.</div>
+    </div>
+    <div id="us-complete-box" class="section-complete-box"></div>
+    <div id="us-concepts-root" style="margin-top:1.5rem;"></div>
+  `);
+
+  // Intro typed text
+  const usRoot = document.getElementById('type-root-us');
+  const usIntroLines = [
+    { text: 'ROOM 1 — ULTRASOUND MACHINE', cls: 'heading' },
+    { text: 'Deliberate practice requires a well-defined goal and immediate feedback.', delay: 80 },
+    { text: 'This station gives you both: a specific target image, and a system that tells you why you are wrong.', cls: 'dim' },
+    { text: 'Task: dial to the correct settings, then confirm the vein by compression ×' + US_COMPRESS_NEEDED + '.', delay: 60 },
+    { text: '' },
+  ];
+  typeLines(usRoot, usIntroLines, () => {
+    setTimeout(() => renderUS(), 80);
+    // Type key concepts below interface
+    const conceptsRoot = document.getElementById('us-concepts-root');
+    if (conceptsRoot) {
+      const conceptLines = [
+        { text: 'KEY CONCEPTS', cls: 'heading' },
+        { text: 'DEPTH — controls how far the beam penetrates.', cls: 'bullet' },
+        { text: 'Too shallow: vessel not visible. Too deep: poor resolution, walls blur.', cls: 'sub-bullet' },
+        { text: 'GAIN — amplifies all returning echoes uniformly.', cls: 'bullet' },
+        { text: 'Too low: walls invisible. Too high: lumen fills with artefact (not black).', cls: 'sub-bullet' },
+        { text: 'COMPRESSION TEST — press probe gently into neck.', cls: 'bullet' },
+        { text: 'Vein (thin wall) collapses. Artery (muscular) does not. This is the key.', cls: 'sub-bullet' },
+        { text: 'Always confirm vein before needle insertion.', cls: 'dim' },
+      ];
+      appendLines(conceptsRoot, conceptLines, null);
+    }
+  });
+}
+
+function adjustDepth(delta) {
+  usDepth = Math.max(1, Math.min(7, usDepth + delta));
+  const el = document.getElementById('depth-val');
+  if (el) el.textContent = usDepth + ' cm';
+  renderUS();
+}
+
+function adjustGain(delta) {
+  usGain = Math.max(5, Math.min(100, usGain + delta));
+  const el = document.getElementById('gain-val');
+  if (el) el.textContent = usGain + '%';
+  renderUS();
+}
+
+function setCompress(on) {
+  usCompressed = on;
+  const btn = document.getElementById('compress-btn');
+  if (btn) btn.classList.toggle('compressing', on);
+  renderUS();
+
+  if (on) {
+    const depthOk = usDepth >= 3 && usDepth <= 5;
+    const gainOk = usGain >= US_GAIN_MIN && usGain <= US_GAIN_MAX;
+    if (depthOk && gainOk) {
+      usCompressCount++;
+      const ccEl = document.getElementById('compress-count');
+      if (ccEl) ccEl.textContent = usCompressCount;
+      if (usCompressCount >= US_COMPRESS_NEEDED && !sections.us) {
+        sections.us = true; updateDots();
+        setTimeout(() => {
+          const status = document.getElementById('us-status');
+          if (status) { status.className = 'us-status good'; status.textContent = '✓ Confirmed. The IJ collapsed × ' + usCompressCount + '. The carotid remained open. You have identified your target vessel.'; }
+          const box = document.getElementById('us-complete-box');
+          if (box) {
+            box.innerHTML = `
+              <h3>✓ Ultrasound — perceptual schema encoded</h3>
+              <p>You received <em>terminal feedback</em> after each adjustment — research on motor learning shows this is superior to concurrent feedback for skill transfer (SMD 0.94, 95% CI 0.18–1.70), because it forces self-monitoring and self-correction rather than dependence on external cues.</p>
+              <p style="margin-top:.6rem;">The compression test you just performed is the critical perceptual checkpoint before needle insertion. Expert performers execute this automatically (autonomous stage). At this stage, you are building the pattern recognition that makes automation possible.</p>
+              <p style="margin-top:.6rem;font-size:11.5px;color:var(--text3);">Sawyer et al. "Learn · See · Practice · Prove · Do · Maintain": you have completed <strong>Learn</strong> and <strong>See</strong>. Room 2 begins <strong>Practice</strong> with deliberate repetition and immediate corrective feedback.</p>`;
+            box.classList.add('show');
+            overlay.scrollTop = overlay.scrollHeight;
+          }
+        }, 500);
+      }
+    }
+  }
+}
+
+function renderUS() {
+  const canvas = document.getElementById('us-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const depthOk = usDepth >= 3 && usDepth <= 5;
+  const gainOk = usGain >= US_GAIN_MIN && usGain <= US_GAIN_MAX;
+  const gainNorm = usGain / 100;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#020806';
+  ctx.fillRect(0, 0, W, H);
+
+  // tissue speckle — gain dependent
+  const tissueBase = Math.floor(gainNorm * 25);
+  for (let i = 0; i < 2000; i++) {
+    const x = Math.random() * W, y = Math.random() * H;
+    const v = Math.floor(Math.random() * tissueBase * 2.2);
+    ctx.fillStyle = `rgb(${Math.floor(v*.15)},${v},${Math.floor(v*.35)})`;
+    ctx.fillRect(x, y, 1.5, 1.5);
+  }
+
+  // vessel depth in pixels
+  const pixPerCm = H / Math.max(usDepth * 1.4, 2);
+  const vesselDepthCm = 2.0;
+  const vesselY = vesselDepthCm * pixPerCm;
+  const sizeScale = depthOk ? 1.0 : (usDepth > 5 ? 0.45 : 1.5);
+  const inView = vesselY > 15 && vesselY < H - 15;
+
+  if (inView) {
+    // IJ vein — right, larger, elliptical when relaxed, flattened when compressed
+    const ijX = W * 0.60;
+    const ijRx = 50 * sizeScale;
+    const ijRy = usCompressed ? Math.max(4, 5 * sizeScale) : 40 * sizeScale;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(ijX, vesselY, ijRx, ijRy, 0, 0, Math.PI * 2);
+    if (usGain > 85) { ctx.fillStyle = '#0a1a10'; }
+    else if (usGain < 25) { ctx.fillStyle = '#000'; }
+    else { ctx.fillStyle = '#010404'; }
+    ctx.fill();
+    const wallB = Math.min(190, Math.floor(gainNorm * 170));
+    ctx.strokeStyle = `rgb(0,${wallB},${Math.floor(wallB*.45)})`;
+    ctx.lineWidth = gainOk ? 2.2 : (usGain > 80 ? 3.5 : 1);
+    ctx.stroke();
+    ctx.restore();
+
+    if (gainOk) {
+      ctx.fillStyle = '#2a6a5a';
+      ctx.font = '10px "Share Tech Mono",monospace';
+      ctx.fillText('IJ vein', ijX - 20, vesselY + ijRy + 16);
+      if (usCompressed) {
+        ctx.fillStyle = '#3aaa6a';
+        ctx.fillText('collapsing ↓', ijX - 28, vesselY - ijRy - 8);
+      }
+    }
+
+    // Carotid artery — left, smaller, always round
+    const caX = W * 0.38;
+    const caR = 26 * sizeScale;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(caX, vesselY - 3, caR, 0, Math.PI * 2);
+    ctx.fillStyle = '#010303';
+    ctx.fill();
+    const caW = Math.min(210, Math.floor(gainNorm * 190));
+    ctx.strokeStyle = `rgb(${Math.floor(caW*.55)},${caW},${Math.floor(caW*.45)})`;
+    ctx.lineWidth = gainOk ? 2.5 : 1.5;
+    ctx.stroke();
+    // pulsatile line
+    if (gainOk) {
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(180,70,70,.65)';
+      ctx.lineWidth = 1.2;
+      for (let px = caX - caR + 5; px <= caX + caR - 5; px += 2) {
+        const py = (vesselY - 3) + Math.sin((px - caX) * 0.22) * 4.5;
+        px === caX - caR + 5 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.fillStyle = '#6a3a3a';
+      ctx.font = '9px "Share Tech Mono",monospace';
+      ctx.fillText('CA', caX - 8, vesselY - 3 + caR + 14);
+    }
+    ctx.restore();
+
+    // "not compressing" label on CA if compressed
+    if (usCompressed && gainOk) {
+      ctx.fillStyle = '#5a3030';
+      ctx.font = '9px "Share Tech Mono",monospace';
+      ctx.fillText('no change', caX - 22, vesselY - 3 - caR - 8);
+    }
+  }
+
+  // depth markers
+  const dmarkEl = document.getElementById('us-dmarkers');
+  if (dmarkEl) {
+    dmarkEl.innerHTML = '';
+    const step = H / usDepth;
+    for (let d = 1; d <= usDepth; d++) {
+      const div = document.createElement('div');
+      div.className = 'us-dm';
+      div.textContent = d + ' cm';
+      div.style.position = 'absolute';
+      div.style.top = (step * d - 14) + 'px';
+      div.style.left = '4px';
+      dmarkEl.style.position = 'relative';
+      dmarkEl.appendChild(div);
+    }
+  }
+
+  // info label
+  const infoLabel = document.getElementById('us-info-label');
+  if (infoLabel && depthOk && gainOk) {
+    infoLabel.textContent = usDepth + ' cm · gain ' + usGain + '%';
+    infoLabel.style.color = '#2a6a4a';
+  }
+
+  // status message
+  const statusEl = document.getElementById('us-status');
+  if (!statusEl) return;
+
+  if (sections.us) return; // already complete
+
+  if (!inView && usDepth < 3) {
+    statusEl.className = 'us-status warn';
+    statusEl.textContent = 'Depth too shallow (' + usDepth + ' cm) — vessels not visible. Increase depth.';
+  } else if (!inView && usDepth > 5) {
+    statusEl.className = 'us-status warn';
+    statusEl.textContent = 'Too deep (' + usDepth + ' cm) — vessels are tiny and poorly resolved. Decrease depth.';
+  } else if (usGain < 25) {
+    statusEl.className = 'us-status bad';
+    statusEl.textContent = 'Gain too low (' + usGain + '%) — vessel walls not visible. Increase gain.';
+  } else if (usGain > 85) {
+    statusEl.className = 'us-status bad';
+    statusEl.textContent = 'Gain too high (' + usGain + '%) — lumens filled with artefact. Decrease gain until they appear black.';
+  } else if (depthOk && gainOk && usCompressCount < US_COMPRESS_NEEDED) {
+    statusEl.className = 'us-status good';
+    statusEl.textContent = '✓ Good image. IJ and carotid visible. Hold the compress button ' + (US_COMPRESS_NEEDED - usCompressCount) + ' more time(s) to confirm the vein.';
+  } else if (!depthOk || !gainOk) {
+    statusEl.className = 'us-status';
+    statusEl.textContent = 'Depth: ' + usDepth + ' cm (target 3–5 cm) · Gain: ' + usGain + '% (target 60–70%). Keep adjusting.';
+  }
+}
+
+// ── ROOM 2 PLACEHOLDER (Associative Stage) ──
+function goRoom2() {
+  document.getElementById('room-num').textContent = '2';
+  document.getElementById('room-name').textContent = 'ASSOCIATIVE STAGE';
+  overlay.classList.remove('active');
+
+  // Show all-complete box briefly before walking
+  openOverlay(`
+    <div class="fw-chip"><span class="fw-chip-stage">Transition</span><span class="fw-chip-sep">·</span><span class="fw-chip-theory">Cognitive → Associative Stage (Fitts &amp; Posner)</span></div>
+    <div class="all-complete-box show">
+      <h2>✓ Great. You have mastered the cognitive foundation.</h2>
+      <p>You have built the declarative schema required for this procedure: indications, contraindications, risks, anatomical landmarks, and ultrasound technique.</p>
+      <p>In the Fitts &amp; Posner model, you are now leaving the <strong>Cognitive Stage</strong> — where every decision required explicit retrieval — and entering the <strong>Associative Stage</strong>, where steps begin to integrate and errors are progressively eliminated through guided repetition.</p>
+      <p style="font-size:12px;color:var(--text3);margin-top:.8rem;">Room 2 applies Ericsson's deliberate practice principles: well-defined goals, immediate corrective feedback, and structured error exposure. You will be guided through the Seldinger technique step by step. Mistakes are learning events — not failures.</p>
+      <button onclick="actuallyGoRoom2()">enter room 2 — associative stage →</button>
+    </div>
+  `);
+}
+
+function actuallyGoRoom2() {
+  overlay.classList.remove('active');
+  walkTo(28, 1.6, null);
+  setTimeout(() => {
+    setHUD("Room 2 — Associative Stage. Steps integrate. Errors are feedback. The scaffold reduces.");
+    setActions([{ label: '← back to room 1', action: () => {
+      document.getElementById('room-num').textContent = '1';
+      document.getElementById('room-name').textContent = 'COGNITIVE STAGE';
+      walkBack(() => { checkAllDone(); });
+    }}]);
+  }, 900);
+}
+</script>
+</body>
+</html>
